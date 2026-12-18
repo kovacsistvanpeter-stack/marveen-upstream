@@ -656,6 +656,9 @@ describe('delivery split by owner', () => {
     expect(rows[0].from).toBe(TELEGRAM_CODEX_SENDER_ID)
     expect(rows[0].content.startsWith(FIRST + 'colleague here')).toBe(true)
     expect(rows[0].content).not.toContain('<channel')
+    // The non-owner row carries the origin note too: alreadyQueued finds it by that note after a crash between enqueue
+    // and unlink, so an empty note would deliver the colleague's message twice.
+    expect(rows[0].note).toMatch(/^telegram-codex:0000000000071-[0-9a-f]{12}$/)
   })
   it('the first line omits the @ part for an empty cleaned username and cleans a dirty one', () => {
     expect(bridge.renderTelegramForCodexNonOwner(ev({ username: '<>!' })).split('\n')[0]).toBe('Telegram message to your own bot from an allowed sender who is not the owner (user id 42, chat_id 42):')
